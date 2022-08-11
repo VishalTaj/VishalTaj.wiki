@@ -212,3 +212,9 @@ docker network prune
 docker network prune -f
 docker network prune --force
 ```
+
+### To get the size of each step while building docker
+
+```
+docker history --human --format "{{.CreatedBy}}: {{.Size}}" <docker_name>
+```
