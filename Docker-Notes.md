@@ -218,3 +218,40 @@ docker network prune --force
 ```
 docker history --human --format "{{.CreatedBy}}: {{.Size}}" <docker_name>
 ```
+
+## Deploy with zero downtime
+
+### Step 1: Update the docker compose file
+First of all, you need to edit the existing docker compose file with the version number of the latest image. It can be viewed at [Docker Hub](https://hub.docker.com/), specifically under the "tags" section of the application.
+
+Move into the application directory and edit the docker-compose file with a command line text editor. I used Nano here.
+```
+vishal@localhost:~/web-app$ nano docker-compose.yml
+```
+Within services:, update image: web-app:x.x.x with the most recent version number and save the file.
+
+You might wonder why not use the latest tag anyway instead of specifying the version number manually? I did it on purpose since I've noticed that while updating containers, there can be an intermittent delay of the latest tag in actually picking up the latest version of the dockerized application.When you use the version number directly, you can always be absolutely sure.
+
+### Step 2: Scale up a new container
+When you use the following command, a new container is created based on the new changes made in the docker compose file.
+```
+vishal@localhost:~/web-app$ docker-compose up -d --scale web-app=2 --no-recreate
+```
+Note that the previous container is still up and running. The --scale flag is used to create additional containers as specified. Here, web-app has been set as the service name for the web application.
+
+Even though you specify scaling up to 2 containers, --no-recreate ensures that only one is added since you already have your old container running.
+
+To learn more about the --scale and --no-recreate flag, check the official docker-compose up documentation [page](https://docs.docker.com/compose/reference/up/).
+
+### Step 3: Remove the old container
+After step 2, give it around 15-20 seconds for the new changes to take into effect and then remove the old container:
+```
+vishal@localhost:~/web-app$ docker rm -f old-web-app
+```
+On different web apps, the reflected changes are behaviorally different after you run the above command(discussed as a bonus tip at the very bottom of this tutorial).
+
+### Step 4: Scale down to the single container setup as before
+For the final step, you scale down to the single container setup once again:
+```
+vishal@localhost:~/web-app$ docker-compose up -d --scale web-app=1 --no-recreate
+```
