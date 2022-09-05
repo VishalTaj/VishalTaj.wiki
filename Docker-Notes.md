@@ -255,3 +255,11 @@ For the final step, you scale down to the single container setup once again:
 ```
 vishal@localhost:~/web-app$ docker-compose up -d --scale web-app=1 --no-recreate
 ```
+
+
+## Symlink the docker image location
+
+```
+mv ~/Library/Containers/com.docker.docker ~/path/to/image/location
+ln -s ~/path/to/image/location ~/Library/Containers/com.docker.docker
+```
